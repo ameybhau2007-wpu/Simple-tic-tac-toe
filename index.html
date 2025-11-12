@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tic Tac Toe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(120deg, #f9d423, #ff4e50);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(3, 24vw);
+      grid-template-rows: repeat(3, 24vw);
+      gap: 3vw;
+      margin: 20vw 0 3vw 0;
+      max-width: 90vw; max-height: 90vw;
+      width: 100vw;
+    }
+    .cell {
+      background: rgba(255,255,255,0.95);
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 14px #0003;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 10vw;
+      min-width: 64px; min-height: 64px;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+      touch-action: manipulation;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      animation: cell-enter 0.6s;
+    }
+    @keyframes cell-enter {
+      from { scale: 0.6; opacity: 0; }
+      to   { scale: 1; opacity: 1; }
+    }
+    .cell.x, .cell.o {
+      animation: mark-pop 0.3s;
+    }
+    @keyframes mark-pop {
+      0%     { transform: scale(0.6) rotate(-11deg); opacity: 0.6; }
+      80%    { transform: scale(1.15) rotate(8deg);}
+      100%   { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .cell.x { color: #ff533d; }
+    .cell.o { color: #1fc8db; }
+    .cell.winner {
+      background: #8fd3f4;
+      animation: winner-glow 0.5s alternate infinite;
+    }
+    @keyframes winner-glow {
+      0%   { box-shadow: 0 0 0.5rem #49e2f3, 0 4px 12px #0002;}
+      100% { box-shadow: 0 0 1.7rem #49e2f3, 0 4px 12px #0002;}
+    }
+    h1 {
+      color: #fff;
+      text-shadow: 2px 4px 16px #0005;
+      margin: 7vw 0 2vw 0;
+    }
+    .status, .controls {
+      color: #323232;
+      font-size: 7vw;
+      background: white;
+      padding: 2vw 5vw;
+      border-radius: 1em;
+      margin: 2vw auto 0;
+      display: inline-block;
+      min-width: 60vw;
+      box-shadow: 0 2px 7px #0001;
+      font-weight: 500;
+    }
+    .controls button {
+      font-size: 5vw;
+      background: #59c173;
+      color: white;
+      border: none;
+      border-radius: 1em;
+      padding: 2vw 5vw;
+      margin-top: 3vw;
+      display: inline-block;
+      box-shadow: 0 2px 7px #0001;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .controls button:active {
+      background: #ff4e50;
+      color: #fff;
+    }
+    @media (min-width: 600px) {
+      .game-board  { grid-template-columns: repeat(3, 140px); grid-template-rows: repeat(3, 140px);}
+      .cell        { font-size: 60px; min-width: 80px; min-height: 80px;}
+      .status      { font-size: 26px; }
+      .controls button { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="status" id="status">Player X's turn</div>
+  <div class="game-board" id="board"></div>
+  <div class="controls"><button onclick="resetGame()">Restart</button></div>
+  <script>
+    let board = Array(9).fill("");
+    let xTurn = true;
+    let winner = null;
+    const winCombos = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6],
+    ];
+    const boardDiv = document.getElementById('board');
+    const statusDiv = document.getElementById('status');
+
+    function render() {
+      boardDiv.innerHTML = "";
+      board.forEach((mark, i) => {
+        const cell = document.createElement('button');
+        cell.className = "cell" + (mark ? " "+mark.toLowerCase() : "");
+        if (winner && winner.includes(i)) cell.classList.add("winner");
+        cell.innerText = mark;
+        cell.onclick = () => markCell(i);
+        cell.tabIndex = 0;
+        cell.ariaLabel = `Cell ${i+1}`;
+        cell.disabled = mark || winner;
+        boardDiv.appendChild(cell);
+      });
+      statusDiv.innerText = winner
+        ? (winner === "draw" ? "It's a draw!" : `Player ${board[winner[0]]} wins!`)
+        : `Player ${xTurn ? "X" : "O"}'s turn`;
+    }
+
+    function markCell(i) {
+      if (board[i] || winner) return;
+      board[i] = xTurn ? "X" : "O";
+      xTurn = !xTurn;
+      winner = checkWinner();
+      render();
+    }
+
+    function checkWinner() {
+      for (const combo of winCombos) {
+        const [a, b, c] = combo;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return combo;
+      }
+      if (board.every(Boolean)) return "draw";
+      return null;
+    }
+
+    function resetGame() {
+      board = Array(9).fill("");
+      xTurn = true; winner = null;
+      render();
+    }
+
+    render();
+    window.resetGame = resetGame;
+  </script>
+</body>
+</html>
